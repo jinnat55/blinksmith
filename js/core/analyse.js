@@ -9,8 +9,28 @@ const nothing = note => ({ status: 'none', note, groups: [], cycles: [], agree: 
 
 function spanOf(t, step) { return { start: t[0], end: t[t.length - 1] + step, step }; }
 
-/** @param spot optional {x,y} chosen by the user, in clip pixels */
+// Prefer a spot that yields a real code over one that merely flickers.
+const rank = r => ({ ok: 5, once: 4, unsure: 3, short: 2, steady: 1, none: 0 }[r.status]);
+
+/**
+ * A large glowing light in a plain scene can fool the shake correction (the light is then the
+ * only thing with edges). So when the steadied reading is not confirmed, also try the picture
+ * as it is, and use that only if it is clearly better.
+ * @param spot optional {x,y} chosen by the user, in clip pixels
+ */
 export function analyseClip(clip, spot = null, progress = () => {}) {
+  const steadied = analyseWith(clip, spot, progress);
+  if (steadied.status === 'ok') return steadied;
+  const still = { ...clip, shifts: clip.frames.map(() => [0, 0]), lights: null };
+  const asFilmed = analyseWith(still, spot, progress);
+  const better = asFilmed.status === 'ok' || (asFilmed.status === 'once' && rank(steadied) < rank(asFilmed));
+  if (!better) return steadied;
+  clip.shifts = still.shifts;
+  clip.lights = still.lights;
+  return asFilmed;
+}
+
+function analyseWith(clip, spot, progress) {
   progress('Cancelling camera shake');
   const shifts = clip.shifts || (clip.shifts = stabilise(clip));
   progress('Looking for the blinking light');
@@ -29,8 +49,6 @@ export function analyseClip(clip, spot = null, progress = () => {}) {
       : decode(r.pulses, spanOf(clip.t, r.step));
     return { kind: 'video', lights, spot: c, pulses: r.pulses, series: { t: clip.t, v: r.v, threshold: r.threshold }, contrast: r.contrast, ...code };
   });
-  // Prefer a spot that yields a real code over one that merely flickers.
-  const rank = r => ({ ok: 5, once: 4, unsure: 3, short: 2, steady: 1, none: 0 }[r.status]);
   return reads.reduce((best, r) => (rank(r) > rank(best) ? r : best), reads[0]);
 }
 

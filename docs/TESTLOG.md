@@ -43,6 +43,14 @@ of two. Fixed. Because that set informed a change, it no longer counts as unseen
 | Video (60) | 60 | 0 | 0 |
 | Audio (45) | 45 | 0 | 0 |
 
+## Round 6: filming the practice page
+A screen recording of `practice.html` (three codes) was fed back into the reader. Two read
+correctly. The third was refused as too short: with one large glowing light in a plain
+scene, the shake correction followed the light and drifted by about 90 px. No wrong code
+was shown. When the steadied reading is not confirmed, the reader now also tries the
+picture as filmed. All three then read correctly, and the round 5 set still scores 60/60
+and 45/45 (a regression run, since the set had already been seen).
+
 ## Browser checks (headless Chromium)
 Sample buttons, file upload, live camera and microphone (fed by a fake capture device),
 tap-to-zoom, a too-short recording, and a file that is not media, at 1280 px and 390 px

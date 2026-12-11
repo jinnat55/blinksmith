@@ -258,6 +258,7 @@ function jump(t) {
 }
 
 function highlight(now) {
+  if (!state?.result) return;
   const buttons = $('pulse-list').children;
   state.result.pulses.forEach((p, i) => buttons[i]?.classList.toggle('now', now >= p.s - 0.02 && now <= p.e + 0.02));
   drawTimeline(now);
@@ -346,7 +347,7 @@ $('player').addEventListener('click', e => {
 
 $('timeline').addEventListener('click', e => {
   const r = e.currentTarget.getBoundingClientRect();
-  const t = state.result.series?.t;
+  const t = state?.result?.series?.t;
   if (t) jump(Math.max(0, ((e.clientX - r.left - 12) / (r.width - 24)) * t[t.length - 1]));
 });
 window.addEventListener('resize', () => { if (state?.result) { drawTimeline(); placeMarker(); } });
