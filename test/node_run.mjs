@@ -45,4 +45,4 @@ export function evaluate(dir, verbose = false) {
   return tally;
 }
 
-if (process.argv[1].endsWith('node_run.mjs')) console.log(evaluate(process.argv[2], true));
+if (process.argv[1]?.endsWith('node_run.mjs')) console.log(evaluate(process.argv[2], true));

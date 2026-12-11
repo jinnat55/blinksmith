@@ -33,7 +33,7 @@ test('every code in every table survives schedule -> signal -> decode', () => {
       if (!entry) continue;
       const wanted = groupsFor(family, code);
       const result = read(wanted, timingFor(family));
-      const found = result.groups.length && lookup(result.groups, 'video', family.id).find(m => m.entry);
+      const found = result.groups.length && lookup(result.groups, family.blinks === false ? 'audio' : 'video', family.id).find(m => m.entry);
       const sameCounts = JSON.stringify(counts(result)) === JSON.stringify(wanted.filter(g => g.count).map(g => g.count));
       // identical groups with only one pause length cannot be told apart from one long run
       if (result.status === 'ok' && (!sameCounts || !found)) failures.push(`${family.id} ${code}: confidently ${counts(result)}`);
@@ -92,4 +92,10 @@ test('two single blinks separated by a long pause are not read as one group of t
 test('very short beeps in one group stay one group', () => {
   const r = read([{ count: 3, length: 'short', colour: 'amber' }], { on: 0.1, gap: 0.4, group: 1.5, cycle: 3 });
   assert.deepEqual(counts(r), [3]);
+});
+
+test('beeps are never explained with a table for a device that cannot beep', () => {
+  const three = [{ count: 3, length: 'short', colour: null }];
+  assert.deepEqual(lookup(three, 'audio').filter(m => m.entry).map(m => m.family.id).sort(), ['ami', 'dell-beeps']);
+  assert.ok(lookup(three, 'video').every(m => m.family.id !== 'ami'));
 });

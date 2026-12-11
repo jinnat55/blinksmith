@@ -53,13 +53,15 @@ const RATE = 2; // play faster than real time while collecting frames
 async function playThrough(video, grab, crop, duration, rate, progress) {
   const frames = [], t = [];
   await new Promise(resolve => {
-    let done = false, watchdog = 0;
+    let done = false, watchdog = 0, holes = 0;
     const finish = () => { if (done) return; done = true; clearTimeout(watchdog); video.pause(); resolve(); };
     const arm = () => { clearTimeout(watchdog); watchdog = setTimeout(finish, 2500); };
     const onFrame = (_, meta) => {
       if (done) return;
       const at = meta.mediaTime;
       if (at > duration) return finish();
+      // give up early on this speed if frames keep going missing
+      if (t.length && at - t[t.length - 1] > 0.075 && ++holes > 6) return finish();
       if (!t.length || at - t[t.length - 1] > 0.025) {
         frames.push(grab(video, crop));
         t.push(at);

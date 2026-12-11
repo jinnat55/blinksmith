@@ -43,6 +43,10 @@ python3 test/simulate.py held /tmp/set 60 45   # needs numpy, opencv, ffmpeg
 node test/node_run.mjs /tmp/set
 ```
 
+## Screens
+![Result](docs/screens/2-result.png)
+![Check every blink](docs/screens/3-evidence.png)
+
 ## Credits
 - Code tables summarise pages by Dell, HP, Raspberry Pi and AMI (links in
   `js/data/codes.js`). Raspberry Pi summaries are adapted from its documentation,

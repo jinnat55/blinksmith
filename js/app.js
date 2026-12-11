@@ -138,6 +138,7 @@ function render() {
     return box;
   }));
   $('spoken').textContent = result.groups.length ? describe(result.groups, result.kind) : '';
+  document.querySelector('.replay').hidden = !result.groups.length;
   replay();
   meanings();
 

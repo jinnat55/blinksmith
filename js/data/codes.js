@@ -76,7 +76,7 @@ export const FAMILIES = [
     },
   },
   {
-    id: 'hp', name: 'HP notebook or business desktop', device: 'laptop', shape: 'longshort', colours: ['red', 'white'],
+    id: 'hp', beeps: true, name: 'HP notebook or business desktop', device: 'laptop', shape: 'longshort', colours: ['red', 'white'],
     how: 'Long red blinks (category), then short white blinks (detail). Beeps follow the same long/short pattern.',
     sources: [
       ['HP: notebook beeps or blinking light', 'https://support.hp.com/us-en/document/ish_1997719-1528356-16'],
@@ -129,7 +129,7 @@ export const FAMILIES = [
     ].map(([k, m, s]) => [k, t(m, s)])),
   },
   {
-    id: 'dell-beeps', name: 'Dell laptop beep count', device: 'laptop', shape: 'single', colours: [], only: 'audio-or-led',
+    id: 'dell-beeps', beeps: true, name: 'Dell laptop beep count', device: 'laptop', shape: 'single', colours: [],
     how: 'The same number of beeps (or power-LED blinks) repeating.',
     sources: [['Dell: laptop beep and LED codes', 'https://www.dell.com/support/kbdoc/en-us/000132041/understanding-beep-codes-on-a-dell-notebook-pc']],
     codes: {
@@ -144,7 +144,7 @@ export const FAMILIES = [
     },
   },
   {
-    id: 'ami', name: 'Older PC with AMIBIOS8', device: 'desktop', shape: 'single', colours: [],
+    id: 'ami', beeps: true, blinks: false, name: 'Older PC with AMIBIOS8', device: 'desktop', shape: 'single', colours: [],
     how: 'Short beeps during start-up.',
     sources: [['American Megatrends: AMIBIOS8 checkpoint and beep codes (PDF)', 'https://www.congatec.com/fileadmin/user_upload/Documents/Others/AMIBIOS8_Checkpoint_and_Beep_Code_List_PUB.pdf']],
     codes: {
@@ -198,6 +198,8 @@ export function lookup(groups, kind = 'video', familyId = '') {
   const pool = familyId ? [familyById(familyId)].filter(Boolean) : FAMILIES;
   const out = [];
   for (const family of pool) {
+    // a sound can only come from machines that beep, and some tables are for sound only
+    if (kind === 'audio' ? !family.beeps : family.blinks === false) continue;
     const code = codeFor(family, groups);
     if (code === null) continue;
     const entry = family.codes[code];
