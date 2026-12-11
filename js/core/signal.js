@@ -52,6 +52,8 @@ export function toPulses(t, v, { minPulse = 0.045, minGap = 0.045 } = {}) {
   const contrast = hi - lo;
   const a = stats(lowSide), b = stats(highSide);
   const separation = highSide.length ? (b.mean - a.mean) / (a.sd + b.sd + 1e-6) : 0;
+  const flat = !(contrast >= 2); // nothing switched: one level, or noise on one level
+  if (flat) return { pulses: [], threshold: thr, contrast: 0, separation: 0, step: n > 1 ? (t[n - 1] - t[0]) / (n - 1) : 0 };
   thr = lo + contrast * 0.5;
   const up = thr + contrast * 0.1, down = thr - contrast * 0.1;
   const step = n > 1 ? (t[n - 1] - t[0]) / (n - 1) : 0;

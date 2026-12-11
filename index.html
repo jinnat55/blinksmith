@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blinksmith — read the code your hardware is blinking</title>
+<meta name="description" content="Film a blinking diagnostic LED or record the beeps. Blinksmith reads the code in your browser and shows what the vendor says it means.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./"><span class="led-mark" aria-hidden="true"></span>Blinksmith</a>
+  <nav><a href="practice.html">Practice blinker</a><a href="#how">How it reads</a><a href="#codes">Devices</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="intro">
+      <p class="eyebrow">For laptops, desktops and boards that will not start</p>
+      <h1>Your hardware is<br>blinking at you.<br><em>Film it.</em></h1>
+      <p class="lede">Blinksmith counts the blinks or beeps for you, tells long from short and amber from white, checks every repeat against the others, and shows what the maker says the code means.</p>
+      <p class="private"><span aria-hidden="true">●</span> Runs entirely in this tab. Your recording is never uploaded.</p>
+    </div>
+
+    <div class="reader panel" id="reader">
+      <label class="field">Device <span>(optional)</span>
+        <select id="device"><option value="">I’m not sure</option></select>
+      </label>
+      <div class="drop" id="drop">
+        <div class="lens" id="idle-lens" aria-hidden="true"><i></i></div>
+        <p><strong>Drop a video or sound clip here</strong><br>5–40 seconds, with the pattern repeating at least twice</p>
+        <div class="row">
+          <label class="btn primary">Choose file<input type="file" id="file" accept="video/*,audio/*" hidden></label>
+          <button class="btn" id="use-camera" type="button">Use camera</button>
+          <button class="btn" id="use-mic" type="button">Listen</button>
+        </div>
+      </div>
+      <div class="samples">
+        <span>No broken laptop handy? Try a sample:</span>
+        <div class="row" id="samples"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel capture" id="capture" hidden>
+    <video id="live" muted playsinline></video>
+    <div>
+      <h2 id="capture-title">Recording</h2>
+      <p id="capture-tip"></p>
+      <p class="timer mono" id="capture-time">0.0 s</p>
+      <div class="meter"><i id="meter"></i></div>
+      <div class="row">
+        <button class="btn primary" id="capture-done" type="button">Stop and read</button>
+        <button class="btn" id="capture-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="progress panel" id="progress" hidden aria-live="polite">
+    <p id="progress-text">Reading</p>
+    <div class="meter"><i id="progress-bar"></i></div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="verdict panel">
+      <div>
+        <p class="badge" id="badge"></p>
+        <div class="code" id="code"></div>
+        <p class="spoken" id="spoken" aria-live="polite"></p>
+        <p class="note" id="note"></p>
+      </div>
+      <div class="replay">
+        <div class="lens big" id="replay-lens" aria-hidden="true"><i></i></div>
+        <p>Replay of what I read</p>
+      </div>
+    </div>
+
+    <div id="meanings"></div>
+
+    <div class="evidence panel">
+      <div class="head">
+        <h2>Check my counting</h2>
+        <p>Every blink I counted is numbered. Tap one to jump to that moment.</p>
+      </div>
+      <div class="stage" id="stage">
+        <video id="player" playsinline controls></video>
+        <button class="marker" id="marker" type="button" tabindex="-1" aria-hidden="true"></button>
+      </div>
+      <p class="hint" id="zoom-hint">Wrong light, or a very small one? Tap it in the picture and I will zoom in and read it again.</p>
+      <canvas id="timeline" height="150" role="img" aria-label="Timeline of detected blinks"></canvas>
+      <div class="pulse-list" id="pulse-list"></div>
+      <div class="row">
+        <button class="btn" id="copy" type="button">Copy report for a repair shop</button>
+        <button class="btn" id="again" type="button">Read another</button>
+        <span id="copied" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it reads</h2>
+    <ol>
+      <li><b>Steadies the picture.</b> Hand shake is measured from the edges in the scene and cancelled.</li>
+      <li><b>Finds the light.</b> It looks for the spot that jumps between two brightness levels, not merely the brightest one.</li>
+      <li><b>Times each blink.</b> Long, short and pauses are compared with each other, so slow-motion video works too.</li>
+      <li><b>Votes across repeats.</b> If the repeats disagree it says so instead of guessing.</li>
+    </ol>
+  </section>
+
+  <section class="how" id="codes">
+    <h2>Code tables included</h2>
+    <p>Short summaries with a link to the maker’s own page. Models differ, so confirm against your manual before buying parts.</p>
+    <ul id="family-list"></ul>
+  </section>
+</main>
+
+<footer>
+  <p>MIT licensed. Tested so far on synthetic recordings; confirm any result before buying parts. Raspberry Pi code summaries adapted from Raspberry Pi documentation, CC BY-SA 4.0. Not affiliated with any hardware maker.</p>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -56,8 +56,8 @@ export function decode(input, span) {
   if (input.length < 2) return empty('none', 'No repeating blinks or beeps were found.');
   const step = span.step || 0.033;
   const pulses = input.map(p => ({ ...p, dur: p.e - p.s }));
-  const cutFirst = pulses[0].s <= span.start + step;
-  const cutLast = pulses[pulses.length - 1].e >= span.end - step;
+  const cutFirst = pulses[0].s <= span.start + Math.max(step * 1.5, 0.06);
+  const cutLast = pulses[pulses.length - 1].e >= span.end - Math.max(step * 1.5, 0.12);
 
   // Long vs short, judged only on pulses we saw from start to finish.
   const whole = pulses.filter((_, i) => !(cutFirst && i === 0) && !(cutLast && i === pulses.length - 1));
@@ -72,12 +72,16 @@ export function decode(input, span) {
     }
     const shortMid = median(whole.map(p => p.dur).filter(d => d < split));
     const longMid = median(whole.map(p => p.dur).filter(d => d >= split));
-    if (longMid / shortMid < 1.9) split = Infinity;
+    // one odd pulse among many (a glitch, a clipped beep) does not make a second length
+    const lonely = whole.length >= 6 && Math.min(whole.filter(p => p.dur < split).length, whole.filter(p => p.dur >= split).length) < 2;
+    if (longMid / shortMid < 1.9 || lonely) split = Infinity;
   }
   for (const p of pulses) p.length = p.dur >= split ? 'long' : 'short';
 
   const gaps = pulses.slice(1).map((p, i) => p.s - pulses[i].e);
   const gapLevels = levels(gaps, 1.38, step * 1.6);
+  // Likewise a single unusually short pause must not split every group apart.
+  while (gaps.length >= 6 && gapLevels.length >= 3 && gaps.filter(g => g <= gapLevels[0].max).length < 2) gapLevels.shift();
   if (gapLevels.length < 2) {
     // One short blink after a long dark spell, over and over, may be the code "1".
     if (pulses.length >= 3 && gapLevels[0].mid > 5 * median(pulses.map(p => p.dur))) {
@@ -94,7 +98,12 @@ export function decode(input, span) {
   const top = gapLevels[gapLevels.length - 1];
   const below = gapLevels[gapLevels.length - 2];
   const cycleThr = Math.sqrt(top.min * below.max);
-  const groupThr = gapLevels.length >= 3 ? Math.sqrt(gapLevels[1].min * gapLevels[0].max) : cycleThr;
+  // With only two pause lengths the shorter one is normally the gap between blinks. But if it is far
+  // longer than a blink, and not much shorter than the other pause, it separates two numbers ("1, 1").
+  const shortDur = median(pulses.filter(p => p.length === 'short').map(p => p.dur));
+  const allSingles = gapLevels.length === 2 && below.mid > 2.8 * shortDur && top.mid < 3 * below.mid;
+  const groupThr = allSingles ? below.min / 2
+    : gapLevels.length >= 3 ? Math.sqrt(gapLevels[1].min * gapLevels[0].max) : cycleThr;
 
   // Split into repeats at the longest pause.
   const segs = [];
@@ -156,7 +165,25 @@ export function decode(input, span) {
     return { count: g.count, length: g.length, colour };
   });
 
+  // With a single complete repeat, every cut-off piece must look like part of that same code.
+  // If one does not, the "repeat" may be only half of a longer code.
+  if (agree === 1 && complete === 1) {
+    const w = winner[0].groups;
+    const fits = (part, from) => part.every((g, i) => {
+      const ref = w[from + i];
+      const edge = i === 0 || i === part.length - 1;
+      return ref && g.colour === ref.colour && g.length === ref.length && (edge ? g.count <= ref.count : g.count === ref.count);
+    });
+    const partOfCode = c => w.some((_, from) => fits(c.groups, from));
+    if (cycles.some(c => !c.whole && !partOfCode(c))) {
+      return { ...empty('short', 'I only caught about one repeat, and what is around it does not match. Record two or three full repeats.'), cycles };
+    }
+  }
+
   let status = 'ok', note = `${agree} of ${complete} complete repeats read the same.`;
+  if (agree === 1 && complete > 1) {
+    return { ...empty('unsure', 'No two repeats read the same, so I will not guess. Record two or three full repeats, holding steady.'), cycles, complete };
+  }
   if (ranked[1] && ranked[1].length === agree) {
     status = 'unsure';
     note = 'Different repeats gave different counts, so I will not guess. Hold the camera steadier and record again.';
@@ -166,9 +193,6 @@ export function decode(input, span) {
   } else if (complete === 1) {
     status = 'once';
     note = 'Only one complete repeat was seen. Record a second one to confirm it.';
-  } else if (agree === 1) {
-    status = 'unsure';
-    note = 'No two repeats read the same. Record again.';
   }
   if (orderUnknown) {
     status = 'unsure';

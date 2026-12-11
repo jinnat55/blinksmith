@@ -67,12 +67,12 @@ def add_led(img, x, y, colour, level, radius, glow):
     img[y0:y1, x0:x1] += level * (core[..., None] * (c * 1.25 + 25) + halo[..., None] * c)
 
 def video(path, groups, timing, seed, fps=30, repeats=3, shake=0.0, noise=3.0, drift=0.0,
-          room_flicker=0.0, radius=5.0, glow=11.0, dim=1.0, distractor=True, crf=32, led=None, start_at=None):
+          room_flicker=0.0, radius=5.0, glow=11.0, dim=1.0, distractor=True, crf=32, led=None, start_at=None, tail=0.3):
     rng = np.random.default_rng(seed)
     pulses, total = schedule(groups, TIMING[timing], repeats + 1)
     cycle = total / (repeats + 1)
     begin = float(rng.uniform(0, cycle)) if start_at is None else start_at
-    length = repeats * cycle + 0.3
+    length = repeats * cycle + tail
     lx, ly = led or (float(rng.uniform(110, 530)), float(rng.uniform(262, 290)))
     base = scene(rng, 1.0 + float(rng.uniform(-0.15, 0.25)))
     pad = 24
@@ -146,7 +146,7 @@ def random_groups(rng, kind):
 def build(split, out, count_video, count_audio):
     """split 'dev' is used while tuning; 'held' uses other seeds and harsher ranges."""
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    base = 1000 if split == 'dev' else 90000
+    base = {'dev': 1000, 'held': 90000, 'held2': 700000}[split]
     cases = []
     kinds = ['dell', 'hp', 'rpi', 'single']
     hard = 1.0 if split == 'dev' else 1.25

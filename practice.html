@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice blinker — Blinksmith</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./"><span class="led-mark" aria-hidden="true"></span>Blinksmith</a>
+  <nav><a href="./">Reader</a></nav>
+</header>
+<main class="practice">
+  <section class="panel">
+    <h2>Practice blinker</h2>
+    <p class="hint">Play a real error pattern on this screen, then film it with another phone or laptop running the reader.</p>
+    <label class="field">Device<select id="family"></select></label>
+    <label class="field">Code<select id="code"></select></label>
+    <label class="field"><input type="checkbox" id="sound"> Beep as well</label>
+    <div class="row">
+      <button class="btn primary" id="start" type="button">Start</button>
+      <button class="btn" id="full" type="button">Full screen</button>
+    </div>
+    <p class="hint" id="meaning"></p>
+    <p class="hint">Flashing light: skip this page if you are sensitive to flicker. The patterns stay under three flashes a second.</p>
+  </section>
+  <section class="panel stagebox" id="stagebox">
+    <div class="lens" id="lamp" aria-hidden="true"><i></i></div>
+  </section>
+</main>
+<script type="module" src="js/practice.js"></script>
+</body>
+</html>
